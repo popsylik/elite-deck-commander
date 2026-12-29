@@ -1,0 +1,110 @@
+{
+	"Name": "Elite DEck Commander",
+	"Version": "0.1.0.0",
+	"Author": "Popsylik",
+	"Actions": [
+		{
+			"Name": "Command",
+			"UUID": "com.popsylik.elite-deck-commander.command",
+			"Icon": "imgs/actions/command/icon",
+			"Tooltip": "Sends a game command using the key bound in Elite Dangerous.",
+			"PropertyInspectorPath": "ui/command.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Name": "Off",
+					"Image": "imgs/actions/command/off",
+					"TitleAlignment": "middle",
+					"FontSize": 9
+				},
+				{
+					"Name": "On",
+					"Image": "imgs/actions/command/on",
+					"TitleAlignment": "middle",
+					"FontSize": 9
+				}
+			],
+			"DisableAutomaticStates": true
+		},
+		{
+			"Name": "Power",
+			"UUID": "com.popsylik.elite-deck-commander.power",
+			"Icon": "imgs/actions/power/icon",
+			"Tooltip": "Sends power to weapons, engines or systems and shows the pips. Hold the key for maximum power.",
+			"PropertyInspectorPath": "ui/power.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/power/key",
+					"TitleAlignment": "top",
+					"FontSize": 11
+				}
+			]
+		},
+		{
+			"Name": "Alerts",
+			"UUID": "com.popsylik.elite-deck-commander.alerts",
+			"Icon": "imgs/actions/alerts/icon",
+			"Tooltip": "Lights up when a game alert is active: interdiction, under attack, mass lock and more.",
+			"PropertyInspectorPath": "ui/alerts.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Name": "Normal",
+					"Image": "imgs/actions/alerts/off",
+					"TitleAlignment": "middle",
+					"FontSize": 10
+				},
+				{
+					"Name": "Alert",
+					"Image": "imgs/actions/alerts/on",
+					"TitleAlignment": "middle",
+					"FontSize": 10
+				}
+			],
+			"DisableAutomaticStates": true
+		},
+		{
+			"Name": "Information",
+			"UUID": "com.popsylik.elite-deck-commander.information",
+			"Icon": "imgs/actions/information/icon",
+			"Tooltip": "Shows a live game value: fuel, cargo, route, target, ranks and more.",
+			"PropertyInspectorPath": "ui/information.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/information/key",
+					"TitleAlignment": "middle",
+					"FontSize": 10
+				}
+			]
+		}
+	],
+	"Category": "Elite DEck Commander",
+	"CategoryIcon": "imgs/plugin/category-icon",
+	"CodePath": "bin/plugin.js",
+	"Description": "Commands and live game info for Elite Dangerous",
+	"Icon": "imgs/plugin/marketplace",
+	"SDKVersion": 3,
+	"Software": {
+		"MinimumVersion": "7.1"
+	},
+	"OS": [
+		{
+			"Platform": "windows",
+			"MinimumVersion": "10"
+		}
+	],
+	"Nodejs": {
+		"Version": "24"
+	},
+	"UUID": "com.popsylik.elite-deck-commander"
+}

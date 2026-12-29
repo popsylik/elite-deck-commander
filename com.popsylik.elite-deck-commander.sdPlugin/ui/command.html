@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<title>Command</title>
+		<meta charset="utf-8" />
+		<link rel="stylesheet" href="settings.css" />
+		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+	</head>
+	<body>
+		<sdpi-item label="Category">
+			<sdpi-select setting="page" default="Ship">
+				<option value="General">General controls</option>
+				<option value="Ship">Ship controls</option>
+				<option value="Srv">SRV controls</option>
+				<option value="OnFoot">On foot controls</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="Show">
+			<sdpi-select setting="filter" default="all">
+				<option value="all">All commands</option>
+				<option value="state">With state feedback</option>
+				<option value="simple">Without state feedback</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="Command">
+			<sdpi-select setting="command" datasource="getCommands" hot-reload loading="Reading commands…" placeholder="Choose a command"></sdpi-select>
+		</sdpi-item>
+		<sdpi-item>
+			<p class="note">⚠ means that the command is not bound to a keyboard key, so the plugin cannot send it. Add a key in Elite Dangerous: Options &gt; Controls.</p>
+		</sdpi-item>
+		<sdpi-item id="feedbackItem" label="State feedback" style="display: none">
+			<sdpi-select setting="feedback" default="on">
+				<option value="on">On</option>
+				<option value="off">Off</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item id="imageOffItem" label="Image">
+			<sdpi-file id="imageOff" setting="imageOff" label="Choose file..." accept=".png,.jpg,.jpeg,.svg"></sdpi-file>
+			<sdpi-button data-clear="imageOff">Clear</sdpi-button>
+		</sdpi-item>
+		<sdpi-item id="imageOnItem" label="On image" style="display: none">
+			<sdpi-file id="imageOn" setting="imageOn" label="Choose file..." accept=".png,.jpg,.jpeg,.svg"></sdpi-file>
+			<sdpi-button data-clear="imageOn">Clear</sdpi-button>
+		</sdpi-item>
+		<script src="settings.js"></script>
+	</body>
+</html>
