@@ -2,7 +2,7 @@
 
 A Stream Deck plugin for Elite Dangerous: send game commands and see live game info on your keys.
 
-> Beta version. Please report problems in the Issues tab.
+> Beta version. Please report problems in the Issues.
 
 ## Requirements
 
