@@ -17,6 +17,8 @@ import type { Bindings } from "../game/bindings";
 import { pressKeys } from "../game/keyboard";
 import { inSrv } from "../game/states";
 import type { StatusWatcher } from "../game/status";
+import { play } from "./animation";
+import type { Frame } from "./gif";
 import { drawPips, loadBackground, type PipColors } from "./pips-image";
 import { findCodes, NO_KEY_MARK } from "./shortcut";
 
@@ -49,7 +51,7 @@ export class PowerAction extends SingletonAction<PowerSettings> {
 		private readonly status: StatusWatcher
 	) {
 		super();
-		status.on("change", () => this.visible.forEach((key) => void this.draw(key)));
+		status.on("change", () => this.visible.forEach((key) => this.draw(key)));
 		bindings.on("change", () => {
 			if (this.visible.has(streamDeck.ui.action?.id ?? "")) void this.sendPowers();
 		});
@@ -64,6 +66,7 @@ export class PowerAction extends SingletonAction<PowerSettings> {
 	}
 
 	override onWillDisappear(ev: WillDisappearEvent<PowerSettings>): void {
+		this.visible.get(ev.action.id)?.stopAnimation?.();
 		this.visible.delete(ev.action.id);
 		this.presses.get(ev.action.id)?.abort();
 	}
@@ -99,10 +102,11 @@ export class PowerAction extends SingletonAction<PowerSettings> {
 	private async show(ev: WillAppearEvent<PowerSettings> | DidReceiveSettingsEvent<PowerSettings>): Promise<void> {
 		if (!ev.action.isKey() || ev.payload.isInMultiAction) return;
 		const { settings } = ev.payload;
-		const key: VisibleKey = { action: ev.action, settings, background: "", image: undefined };
+		this.visible.get(ev.action.id)?.stopAnimation?.();
+		const key: VisibleKey = { action: ev.action, settings, background: [], pips: undefined, stopAnimation: undefined };
 		this.visible.set(ev.action.id, key);
 		let hasIcon = settings.image !== undefined && settings.image !== "";
-		let background: string;
+		let background: Frame[];
 		try {
 			background = await loadBackground(settings.image);
 		} catch (err) {
@@ -113,25 +117,28 @@ export class PowerAction extends SingletonAction<PowerSettings> {
 		// Les réglages ont pu changer pendant la lecture du fichier.
 		if (this.visible.get(key.action.id) !== key) return;
 		key.background = background;
-		await this.draw(key);
+		this.draw(key);
 		// Une icône personnelle remplace le nom : il ne reste que les carrés.
 		await key.action.setTitle(hasIcon ? "" : (findPower(settings.power)?.label ?? "Choose"));
 	}
 
-	/** Redessine le bouton, seulement si l'image change. */
-	private async draw(key: VisibleKey): Promise<void> {
-		if (!key.background) return;
+	/** Redessine le bouton, seulement si l'énergie change. */
+	private draw(key: VisibleKey): void {
+		if (!key.background.length) return;
 		const { settings } = key;
 		const index = findPower(settings.power)?.pips;
-		const halves = index === undefined ? undefined : (this.status.current?.Pips?.[index] ?? 0);
-		const image = drawPips(key.background, halves, {
+		const pips = index === undefined ? undefined : (this.status.current?.Pips?.[index] ?? 0);
+		if (key.stopAnimation && pips === key.pips) return;
+		key.pips = pips;
+		const colors = {
 			low: color(settings.lowColor, DEFAULT_COLORS.low),
 			mid: color(settings.midColor, DEFAULT_COLORS.mid),
 			max: color(settings.maxColor, DEFAULT_COLORS.max)
-		});
-		if (image === key.image) return;
-		key.image = image;
-		await key.action.setImage(image);
+		};
+		// Une animation déjà en cours continue avec les nouveaux carrés.
+		if (key.stopAnimation && key.background.length > 1) return;
+		key.stopAnimation?.();
+		key.stopAnimation = play(key.background, (image) => key.action.setImage(drawPips(image, key.pips, colors)));
 	}
 
 	private sendPowers(): Promise<void> {
@@ -159,6 +166,9 @@ type PowerSettings = {
 type VisibleKey = {
 	action: KeyAction<PowerSettings>;
 	settings: PowerSettings;
-	background: string;
-	image: string | undefined;
+	/** Fond du bouton : une seule image, ou celles d'un GIF. */
+	background: Frame[];
+	/** Énergie affichée, en demi-PIP. */
+	pips: number | undefined;
+	stopAnimation: (() => void) | undefined;
 };

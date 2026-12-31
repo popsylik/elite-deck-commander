@@ -3,6 +3,7 @@
 	<head>
 		<title>Information</title>
 		<meta charset="utf-8" />
+		<link rel="stylesheet" href="settings.css" />
 		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
 	</head>
 	<body>
@@ -13,8 +14,11 @@
 			<sdpi-select setting="material" datasource="getMaterials" show-refresh loading="Reading materials…" placeholder="Choose a material"></sdpi-select>
 		</sdpi-item>
 		<sdpi-item label="Image">
-			<sdpi-file id="image" setting="image" label="Choose file..." accept=".png,.jpg,.jpeg,.svg"></sdpi-file>
+			<sdpi-file id="image" setting="image" label="Choose file..." accept=".png,.jpg,.jpeg,.svg,.gif"></sdpi-file>
 			<sdpi-button data-clear="image">Clear</sdpi-button>
+		</sdpi-item>
+		<sdpi-item>
+			<p class="note">Animated GIF: up to 5 MB. Best at 144 x 144 pixels, 5 seconds or less, under 500 KB.</p>
 		</sdpi-item>
 		<script src="settings.js"></script>
 	</body>

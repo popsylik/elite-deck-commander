@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
+import type { Frame } from "./gif";
 import { loadIcon } from "./icon-file";
 
 /** Couleurs pour 1 PIP, pour 2 ou 3 PIP, et pour 4 PIP. */
@@ -15,12 +16,14 @@ const EMPTY_COLOR = "#303030";
 
 const DEFAULT_BACKGROUND = `<rect width="${SIZE}" height="${SIZE}" fill="#101418"/><rect x="5" y="5" width="134" height="134" rx="14" fill="none" stroke="#3a424c" stroke-width="6"/>`;
 
-/** Prépare le fond du bouton : l'icône du joueur, ou celui du plugin s'il n'en a pas choisi. */
-export async function loadBackground(file: string | undefined): Promise<string> {
-	if (!file) return DEFAULT_BACKGROUND;
-	if (path.extname(file).toLowerCase() === ".svg") return inlineSvg(await fs.readFile(file, "utf8"));
-	const icon = await loadIcon(file);
-	return `<image width="${SIZE}" height="${SIZE}" xlink:href="${icon}" href="${icon}"/>`;
+/** Prépare le fond du bouton, animé ou non : l'icône du joueur, ou celui du plugin s'il n'en a pas choisi. */
+export async function loadBackground(file: string | undefined): Promise<Frame[]> {
+	if (!file) return [{ image: DEFAULT_BACKGROUND, ms: 0 }];
+	if (path.extname(file).toLowerCase() === ".svg") return [{ image: inlineSvg(await fs.readFile(file, "utf8")), ms: 0 }];
+	return (await loadIcon(file)).map(({ image, ms }) => ({
+		image: `<image width="${SIZE}" height="${SIZE}" xlink:href="${image}" href="${image}"/>`,
+		ms
+	}));
 }
 
 /**

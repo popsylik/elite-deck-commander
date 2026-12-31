@@ -1,7 +1,6 @@
 import streamDeck, {
 	action,
 	type DidReceiveSettingsEvent,
-	type KeyAction,
 	type KeyDownEvent,
 	type KeyUpEvent,
 	type SendToPluginEvent,
@@ -16,7 +15,7 @@ import { findCommand, type Page } from "../game/commands";
 import { holdKeys, pressKeys } from "../game/keyboard";
 import { hasState, isActive } from "../game/states";
 import type { StatusWatcher } from "../game/status";
-import { showIcon, wrapTitle } from "./display";
+import { KeyImage, wrapTitle } from "./display";
 import { findCodes, NO_KEY_MARK } from "./shortcut";
 
 const DATA_SOURCE = "getCommands";
@@ -88,6 +87,7 @@ export class CommandAction extends SingletonAction<CommandSettings> {
 
 	/** Un changement de page pendant l'appui ne doit pas laisser une touche enfoncée. */
 	override onWillDisappear(ev: WillDisappearEvent<CommandSettings>): Promise<void> {
+		this.visible.get(ev.action.id)?.image.stop();
 		this.visible.delete(ev.action.id);
 		return this.release(ev.action.id);
 	}
@@ -113,15 +113,12 @@ export class CommandAction extends SingletonAction<CommandSettings> {
 		let hasIcon = false;
 		// Une action placée dans une multi-action n'a pas d'image à tenir à jour.
 		if (!ev.payload.isInMultiAction) {
-			const key: VisibleKey = { action: ev.action, settings, state: undefined };
+			this.visible.get(ev.action.id)?.image.stop();
+			const key: VisibleKey = { settings, image: new KeyImage(ev.action) };
 			this.visible.set(ev.action.id, key);
 			await this.showState(key);
-			const isCurrent = () => this.visible.get(key.action.id) === key;
-			const shown = await Promise.all([
-				showIcon(key.action, 0, settings.imageOff, isCurrent),
-				showIcon(key.action, 1, followsState(settings) ? settings.imageOn : undefined, isCurrent)
-			]);
-			hasIcon = shown.includes(true);
+			hasIcon = await key.image.load(settings.imageOff, followsState(settings) ? settings.imageOn : undefined);
+			if (this.visible.get(ev.action.id) !== key) return;
 		}
 		// Une icône personnelle remplace le nom. Un titre saisi dans Stream Deck reste toujours affiché.
 		const name = command ? wrapTitle(findCommand(command)?.label ?? command) : "Choose";
@@ -129,12 +126,9 @@ export class CommandAction extends SingletonAction<CommandSettings> {
 	}
 
 	/** Affiche l'image « actif » ou « inactif », seulement si elle change. */
-	private async showState(key: VisibleKey): Promise<void> {
-		const { command } = key.settings;
-		const state = command && followsState(key.settings) && isActive(command, this.status.current) ? 1 : 0;
-		if (state === key.state) return;
-		key.state = state;
-		await key.action.setState(state);
+	private showState({ settings, image }: VisibleKey): Promise<void> {
+		const { command } = settings;
+		return image.setState(command && followsState(settings) && isActive(command, this.status.current) ? 1 : 0);
 	}
 
 	/** Sans retour d'état, une seule image suffit. */
@@ -182,7 +176,6 @@ type CommandSettings = {
 };
 
 type VisibleKey = {
-	action: KeyAction<CommandSettings>;
 	settings: CommandSettings;
-	state: 0 | 1 | undefined;
+	image: KeyImage;
 };

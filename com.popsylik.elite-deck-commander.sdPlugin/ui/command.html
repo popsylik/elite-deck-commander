@@ -35,12 +35,15 @@
 			</sdpi-select>
 		</sdpi-item>
 		<sdpi-item id="imageOffItem" label="Image">
-			<sdpi-file id="imageOff" setting="imageOff" label="Choose file..." accept=".png,.jpg,.jpeg,.svg"></sdpi-file>
+			<sdpi-file id="imageOff" setting="imageOff" label="Choose file..." accept=".png,.jpg,.jpeg,.svg,.gif"></sdpi-file>
 			<sdpi-button data-clear="imageOff">Clear</sdpi-button>
 		</sdpi-item>
 		<sdpi-item id="imageOnItem" label="On image" style="display: none">
-			<sdpi-file id="imageOn" setting="imageOn" label="Choose file..." accept=".png,.jpg,.jpeg,.svg"></sdpi-file>
+			<sdpi-file id="imageOn" setting="imageOn" label="Choose file..." accept=".png,.jpg,.jpeg,.svg,.gif"></sdpi-file>
 			<sdpi-button data-clear="imageOn">Clear</sdpi-button>
+		</sdpi-item>
+		<sdpi-item>
+			<p class="note">Animated GIF: up to 5 MB. Best at 144 x 144 pixels, 5 seconds or less, under 500 KB.</p>
 		</sdpi-item>
 		<script src="settings.js"></script>
 	</body>

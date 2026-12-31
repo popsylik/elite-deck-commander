@@ -1,24 +1,68 @@
 import streamDeck, { type KeyAction } from "@elgato/streamdeck";
 
+import { play } from "./animation";
+import type { Frame } from "./gif";
 import { loadIcon } from "./icon-file";
 
-/**
- * Affiche l'icône du joueur pour un état, ou l'image du plugin s'il n'en a pas choisi.
- * @param isCurrent Faux si les réglages ont changé pendant la lecture du fichier : l'image n'est alors plus la bonne.
- * @returns Vrai si l'icône du joueur est affichée.
- */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function showIcon(action: KeyAction<any>, state: 0 | 1, file: string | undefined, isCurrent: () => boolean): Promise<boolean> {
-	let image: string | undefined;
-	if (file) {
-		try {
-			image = await loadIcon(file);
-		} catch (err) {
-			streamDeck.logger.warn(`Icône illisible : ${file}`, err);
-		}
+type State = 0 | 1;
+
+/** Image d'un bouton : celle de l'état en cours, fixe ou animée. À remplacer quand les réglages changent. */
+export class KeyImage {
+	private state: State | undefined;
+	private icons: (Frame[] | undefined)[] = [];
+	private stopAnimation: (() => void) | undefined;
+	private stopped = false;
+
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	constructor(private readonly action: KeyAction<any>) {}
+
+	/**
+	 * Affiche les icônes du joueur, ou les images du plugin s'il n'en a pas choisi.
+	 * @param files Chemin de l'icône de chaque état du bouton.
+	 * @returns Vrai si au moins une icône du joueur est affichée.
+	 */
+	async load(...files: (string | undefined)[]): Promise<boolean> {
+		const icons = await Promise.all(files.map(readIcon));
+		// Les réglages ont pu changer pendant la lecture des fichiers : ces images ne sont alors plus les bonnes.
+		if (this.stopped) return false;
+		this.icons = icons;
+		await Promise.all(icons.map((frames, state) => this.action.setImage(frames?.[0].image, { state: state as State })));
+		this.animate();
+		return icons.some((frames) => frames !== undefined);
 	}
-	if (isCurrent()) await action.setImage(image, { state });
-	return image !== undefined;
+
+	/** Passe à l'image d'un état, seulement si elle change. */
+	async setState(state: State): Promise<void> {
+		if (state === this.state) return;
+		this.state = state;
+		await this.action.setState(state);
+		this.animate();
+	}
+
+	stop(): void {
+		this.stopped = true;
+		this.stopAnimation?.();
+	}
+
+	/** Seule l'image visible est animée. */
+	private animate(): void {
+		this.stopAnimation?.();
+		this.stopAnimation = undefined;
+		const state = this.state ?? 0;
+		const frames = this.icons[state];
+		if (this.stopped || !frames || frames.length < 2) return;
+		this.stopAnimation = play(frames, (image) => this.action.setImage(image, { state }));
+	}
+}
+
+async function readIcon(file: string | undefined): Promise<Frame[] | undefined> {
+	if (!file) return undefined;
+	try {
+		return await loadIcon(file);
+	} catch (err) {
+		streamDeck.logger.warn(`Icône illisible : ${file}`, err);
+		return undefined;
+	}
 }
 
 /** Répartit un texte sur plusieurs lignes pour qu'il tienne sur un bouton. */

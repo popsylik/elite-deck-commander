@@ -11,7 +11,7 @@ import type { JsonValue } from "@elgato/utils";
 
 import type { GameState } from "../game/game-state";
 import { findInfo, INFOS, MATERIAL_INFO } from "../game/infos";
-import { showIcon, wrapTitle } from "./display";
+import { KeyImage, wrapTitle } from "./display";
 
 const INFO_SOURCE = "getInfos";
 const MATERIAL_SOURCE = "getMaterials";
@@ -44,6 +44,7 @@ export class InformationAction extends SingletonAction<InformationSettings> {
 	}
 
 	override onWillDisappear(ev: WillDisappearEvent<InformationSettings>): void {
+		this.visible.get(ev.action.id)?.image.stop();
 		this.visible.delete(ev.action.id);
 	}
 
@@ -60,11 +61,11 @@ export class InformationAction extends SingletonAction<InformationSettings> {
 	private async show(ev: WillAppearEvent<InformationSettings> | DidReceiveSettingsEvent<InformationSettings>): Promise<void> {
 		if (!ev.action.isKey() || ev.payload.isInMultiAction) return;
 		const { settings } = ev.payload;
-		const key: VisibleKey = { action: ev.action, settings, hasIcon: false, title: undefined };
+		this.visible.get(ev.action.id)?.image.stop();
+		const key: VisibleKey = { action: ev.action, settings, image: new KeyImage(ev.action), hasIcon: false, title: undefined };
 		this.visible.set(ev.action.id, key);
-		const isCurrent = () => this.visible.get(key.action.id) === key;
-		key.hasIcon = await showIcon(key.action, 0, settings.image, isCurrent);
-		if (isCurrent()) await this.showValue(key);
+		key.hasIcon = await key.image.load(settings.image);
+		if (this.visible.get(ev.action.id) === key) await this.showValue(key);
 	}
 
 	/** Met à jour le texte, seulement s'il change. */
@@ -118,6 +119,7 @@ type InformationSettings = {
 type VisibleKey = {
 	action: KeyAction<InformationSettings>;
 	settings: InformationSettings;
+	image: KeyImage;
 	hasIcon: boolean;
 	title: string | undefined;
 };

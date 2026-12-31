@@ -1,6 +1,6 @@
 {
 	"Name": "Elite DEck Commander",
-	"Version": "0.1.0.0",
+	"Version": "0.2.0.1",
 	"Author": "Popsylik",
 	"Actions": [
 		{
@@ -49,7 +49,7 @@
 			"Name": "Alerts",
 			"UUID": "com.popsylik.elite-deck-commander.alerts",
 			"Icon": "imgs/actions/alerts/icon",
-			"Tooltip": "Lights up when a game alert is active: interdiction, under attack, mass lock and more.",
+			"Tooltip": "Lights up when a game alert is active: interdiction, under attack, mass lock and more. Choose Acknowledge to silence the alert sounds.",
 			"PropertyInspectorPath": "ui/alerts.html",
 			"Controllers": [
 				"Keypad"

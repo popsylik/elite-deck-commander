@@ -3,19 +3,40 @@
 	<head>
 		<title>Alerts</title>
 		<meta charset="utf-8" />
+		<link rel="stylesheet" href="settings.css" />
 		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
 	</head>
 	<body>
 		<sdpi-item label="Alert">
 			<sdpi-select setting="alert" datasource="getAlerts" loading="Loading alerts…" placeholder="Choose an alert"></sdpi-select>
 		</sdpi-item>
+		<sdpi-item id="acknowledgeNote" style="display: none">
+			<p class="note">Press the key to silence the alert sounds. The alert lights stay on, and a new alert sounds again. The alert image shows while a sound is playing.</p>
+		</sdpi-item>
 		<sdpi-item label="Normal image">
-			<sdpi-file id="imageOff" setting="imageOff" label="Choose file..." accept=".png,.jpg,.jpeg,.svg"></sdpi-file>
+			<sdpi-file id="imageOff" setting="imageOff" label="Choose file..." accept=".png,.jpg,.jpeg,.svg,.gif"></sdpi-file>
 			<sdpi-button data-clear="imageOff">Clear</sdpi-button>
 		</sdpi-item>
 		<sdpi-item label="Alert image">
-			<sdpi-file id="imageOn" setting="imageOn" label="Choose file..." accept=".png,.jpg,.jpeg,.svg"></sdpi-file>
+			<sdpi-file id="imageOn" setting="imageOn" label="Choose file..." accept=".png,.jpg,.jpeg,.svg,.gif"></sdpi-file>
 			<sdpi-button data-clear="imageOn">Clear</sdpi-button>
+		</sdpi-item>
+		<sdpi-item>
+			<p class="note">Animated GIF: up to 5 MB. Best at 144 x 144 pixels, 5 seconds or less, under 500 KB.</p>
+		</sdpi-item>
+		<sdpi-item id="soundItem" label="Sound">
+			<sdpi-file id="sound" setting="sound" label="Choose file..." accept=".wav,.mp3"></sdpi-file>
+			<sdpi-button data-clear="sound">Clear</sdpi-button>
+			<sdpi-button data-send="testSound">Test / Stop</sdpi-button>
+		</sdpi-item>
+		<sdpi-item id="soundModeItem" label="Play sound">
+			<sdpi-select setting="soundMode" default="once">
+				<option value="once">Once</option>
+				<option value="loop">Loop while the alert is active</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item id="soundNote">
+			<p class="note">WAV or MP3. The sound starts only if this key is on the page shown on your Stream Deck. To silence it, add another Alerts key and choose Acknowledge.</p>
 		</sdpi-item>
 		<script src="settings.js"></script>
 	</body>

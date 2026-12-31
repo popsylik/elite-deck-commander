@@ -3,6 +3,10 @@ for (const button of document.querySelectorAll("[data-clear]")) {
 	button.addEventListener("click", () => (document.getElementById(button.dataset.clear).value = ""));
 }
 
+for (const button of document.querySelectorAll("[data-send]")) {
+	button.addEventListener("click", () => SDPIComponents.streamDeckClient.send("sendToPlugin", { event: button.dataset.send }));
+}
+
 // Le plugin dit quelles lignes sont utiles pour le choix en cours.
 SDPIComponents.streamDeckClient.sendToPropertyInspector.subscribe(({ payload }) => {
 	if (payload.event !== "layout") return;
